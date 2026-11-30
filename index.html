@@ -235,6 +235,7 @@ nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--
 #card:has(>.pimg) .meta,#card:has(>.pimg) h3,#card:has(>.pimg) b{color:#fff}
 #card:has(>.pimg) .chip,#card:has(>.pimg) .pst b,#card:has(>.pimg) .pst span{text-shadow:none}
 #card:has(>.pimg)>p:last-child{margin:10px 0 0}
+.row.csd{border-color:#6b4423;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}.row.csd>*:not(.cbg){position:relative;z-index:1}.row.csd .name,.row.csd .pts,.row.csd .pts span,.row.csd .rank{color:#fff}.row.csd .chip{text-shadow:none}.cbg.dirtbg{opacity:1;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.2) 70%),url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20fill='%238b5a2b'/%3E%3Crect%20x='1'%20y='1'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3Crect%20x='6'%20y='3'%20width='2'%20height='2'%20fill='%23a16d3d'/%3E%3Crect%20x='11'%20y='2'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3Crect%20x='3'%20y='7'%20width='2'%20height='2'%20fill='%23a16d3d'/%3E%3Crect%20x='9'%20y='8'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3Crect%20x='13'%20y='6'%20width='2'%20height='2'%20fill='%23a16d3d'/%3E%3Crect%20x='5'%20y='11'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3Crect%20x='12'%20y='12'%20width='2'%20height='2'%20fill='%23a16d3d'/%3E%3Crect%20x='0'%20y='13'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3C/svg%3E") repeat;background-size:auto,40px 40px;image-rendering:pixelated}
 .dbg{display:none}
 #card:has(>.dbg){background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45)),url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20fill='%238b5a2b'/%3E%3Crect%20x='1'%20y='1'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3Crect%20x='6'%20y='3'%20width='2'%20height='2'%20fill='%23a16d3d'/%3E%3Crect%20x='11'%20y='2'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3Crect%20x='3'%20y='7'%20width='2'%20height='2'%20fill='%23a16d3d'/%3E%3Crect%20x='9'%20y='8'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3Crect%20x='13'%20y='6'%20width='2'%20height='2'%20fill='%23a16d3d'/%3E%3Crect%20x='5'%20y='11'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3Crect%20x='12'%20y='12'%20width='2'%20height='2'%20fill='%23a16d3d'/%3E%3Crect%20x='0'%20y='13'%20width='2'%20height='2'%20fill='%236b4423'/%3E%3C/svg%3E") repeat,var(--panel);background-size:auto,40px 40px,auto;image-rendering:pixelated}
 #card:has(>.dbg)>*:not(.dbg){position:relative;z-index:1}
@@ -513,7 +514,7 @@ function openProfile(n){
   var p=P.filter(function(x){return x.name===n})[0];if(!p){var bp=BAN.filter(function(x){return x.name===n})[0];if(bp)return openBanned(bp);closeP();return}
   var all=P.slice().sort(function(a,b){return pts(b)-pts(a)}),chips=Object.keys(p.t).sort(function(a,b){return TIERS.indexOf(p.t[a])-TIERS.indexOf(p.t[b])}).map(function(m){return '<button class="chip '+cls(p.t[m])+'" data-m="'+m+'" data-tt="'+p.t[m]+'" data-tip="'+m+' · '+PTS[p.t[m]]+' points · click for history">'+icon(m,24)+p.t[m]+evTag(p,m)+'</button>'}).join(' ');
   var pb=pBg(p)||dirtBg(p);
-  card.innerHTML=pb+'<div class="top'+(rowCls(p)?' pcs'+rowCls(p):'')+'">'+rowBg(p)+av(p.name,96)+'<div><h3>'+esc(p.name)+'</h3><div class="pbadge">'+rkb(p)+'</div><div class="pst"><div class="r'+Math.min(+rnk(p,all)||4,4)+'"><span>Rank</span><b>#'+(rnk(p,all))+'</b></div><div><span>Points</span><b>'+pts(p)+'</b></div></div></div></div><div class="chips">'+chips+'</div><div id="hist" data-p="'+esc(p.name)+'"><p class="meta">Select a tier to see its history.</p></div><div id="warn"></div><p><button id="x">Close</button> '+(pb?'<button id="phide">Hide UI</button> ':'')+'<button class="danger" id="delp">Delete player</button></p>';
+  card.innerHTML=pb+'<div class="top'+(rowCls(p)&&rowCls(p).indexOf('csd')<0?' pcs'+rowCls(p):'')+'">'+(rowCls(p).indexOf('csd')<0?rowBg(p):'')+av(p.name,96)+'<div><h3>'+esc(p.name)+'</h3><div class="pbadge">'+rkb(p)+'</div><div class="pst"><div class="r'+Math.min(+rnk(p,all)||4,4)+'"><span>Rank</span><b>#'+(rnk(p,all))+'</b></div><div><span>Points</span><b>'+pts(p)+'</b></div></div></div></div><div class="chips">'+chips+'</div><div id="hist" data-p="'+esc(p.name)+'"><p class="meta">Select a tier to see its history.</p></div><div id="warn"></div><p><button id="x">Close</button> '+(pb?'<button id="phide">Hide UI</button> ':'')+'<button class="danger" id="delp">Delete player</button></p>';
   openM();
 }
 var lastF=null;
@@ -1123,7 +1124,7 @@ function eqOf(p){
   if(!LINK_API&&l&&typeof l==='object'&&l.t>best&&ME&&dcFind()===p)id=cnorm(l.e||'');
   return owns(p,id)&&cosOf(id)?id:'';
 }
-function rowCls(p){var c=cosOf(eqOf(p));return c&&c.lv>=3?' cs cs'+c.lv:''}
+function rowCls(p){var c=cosOf(eqOf(p));if(c&&c.g==='dirt')return ' cs csd';return c&&c.lv>=3?' cs cs'+c.lv:''}
 function bigClock(){
   var h='<div class="cbg" aria-hidden="true"><div class="cbt"></div><div class="gc">',k;
   for(k=7;k>=0;k--)h+='<i class="gl" style="transform:translateZ('+(-k*3)+'px)"></i>';
@@ -1132,7 +1133,7 @@ function bigClock(){
   h+='<b class="gh h"><s></s></b><b class="gh m"><s></s></b><b class="gh s"><s></s></b><i class="gp"></i></div></div></div>';
   return h;
 }
-function rowBg(p){var c=cosOf(eqOf(p));return c&&c.lv>=4?bigClock():''}
+function rowBg(p){var c=cosOf(eqOf(p));if(c&&c.g==='dirt')return '<div class="cbg dirtbg" aria-hidden="true"></div>';return c&&c.lv>=4?bigClock():''}
 function cxHtml(p,s){var c=cosOf(eqOf(p));return c?'<span class="cosb" data-cn="'+esc(p.name)+'" title="'+esc(c.name+' (Lv '+c.lv+') \u2013 '+c.desc)+'">'+c.draw(s)+'</span>':''}
 function setEq(p,id,done){
   var t=Date.now();
