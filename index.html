@@ -50,7 +50,7 @@ nav .ic{filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
 #card button.chip{font-size:16px;padding:8px 14px;gap:9px;border-radius:11px}#card .chips{gap:9px}
 .danger{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700}.danger:hover{border-color:#fff}
 .fl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.fl input{max-width:210px;font-size:12px}
-.hr{display:flex;gap:8px}#sbtn[aria-pressed="true"],#pbtn[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}form[hidden],#view[hidden],#stats[hidden],#ptsv[hidden]{display:none}
+.hr{display:flex;gap:8px}#sbtn[aria-pressed="true"],#pbtn[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}form[hidden],#view[hidden],#stats[hidden],#ptsv[hidden],nav[hidden],#ticker[hidden],#rankbar[hidden]{display:none}
 main #stats{margin-top:0;padding:0;background:none;border:0}
 .stc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.stc>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.stc b{display:flex;align-items:center;gap:8px;font-size:28px;line-height:1.1}.stc span{display:block;font-size:12px;color:var(--mute);margin-top:4px}
 .stp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}.sth{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}#stats .sth h3{margin:0;font-size:16px}
@@ -91,7 +91,7 @@ form strong{width:100%}
 .col li{flex-wrap:wrap;row-gap:3px;padding:8px}.col li>span:first-of-type{min-width:0;overflow-wrap:anywhere}.col li .rk{margin:0 0 0 32px;font-size:10px;padding:1px 8px}
 @media (max-width:640px){.row{min-width:0}header{padding:14px}main{padding:14px}}
 .dx{border:0!important;background:none!important;padding:0 2px 0 6px;margin:0;font-size:17px;line-height:1;color:var(--mute)!important;cursor:pointer;border-radius:50%}.dx:hover{color:#c0392b!important}
-body:not(.admin) #add,body:not(.admin) #xbtn,body:not(.admin) #ibtn,body:not(.admin) .dx,body:not(.admin) #skb,body:not(.admin) #delp,body:not(.admin) [data-rm],body:not(.admin) #pubst,body:not(.admin) #svbtn{display:none!important}
+body:not(.admin) #add,body:not(.admin) #addsr,body:not(.admin) #xbtn,body:not(.admin) #ibtn,body:not(.admin) .dx,body:not(.admin) #skb,body:not(.admin) #delp,body:not(.admin) [data-rm],body:not(.admin) #pubst,body:not(.admin) #svbtn{display:none!important}
 #svbtn{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;min-width:96px;transition:background .25s,border-color .25s}
 #svbtn:disabled{cursor:progress;opacity:.9}
 #svbtn.saving::before{content:"";display:inline-block;width:12px;height:12px;margin-right:7px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;vertical-align:-2px;animation:btspin .7s linear infinite}
@@ -393,7 +393,7 @@ body:not(.admin) .nadm{display:none!important}
 
 <header>
   <div class="lg"><h1 class="logo"><svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lgbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14736a"></stop><stop offset="1" stop-color="#06302c"></stop></linearGradient><linearGradient id="lggd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"></stop><stop offset="1" stop-color="#f0b429"></stop></linearGradient></defs><path d="M16 1.6 28.4 5.6V15c0 7-5 12.2-12.4 15.4C8.6 27.2 3.6 22 3.6 15V5.6Z" fill="url(#lgbg)" stroke="url(#lggd)" stroke-width="1.6" stroke-linejoin="round"></path><path d="M9.2 14.6 10.6 8.8 13.9 11.9 16 7.4 18.1 11.9 21.4 8.8 22.8 14.6Z" fill="url(#lggd)"></path><path d="M10 18.2 16 21.4 22 18.2" fill="none" stroke="#fff3b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M11.4 22.4 16 24.9 20.6 22.4" fill="none" stroke="#e29a55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Bot Tiers</span></h1><button type="button" class="nb" id="newsbtn" aria-pressed="false" title="News">News</button><button type="button" class="nb" id="evbtn" title="Coming soon">Events <span class="soon">Soon</span></button></div>
-  <div class="hr"><input id="q" type="search" placeholder="Search player" aria-label="Search player"><button id="sbtn" type="button" aria-pressed="false">Stats</button><button id="pbtn" type="button" aria-pressed="false" title="How many points each tier is worth">Points</button><button id="dcbtn" type="button" title="Log in with Discord">Log in with Discord</button><button id="cosbtn" type="button" title="Cosmetics">Cosmetics</button><button id="lkbtn" type="button" title="Approve a Discord link request">Link Discord</button><button id="xbtn" type="button" title="Download a backup">Export</button><button id="ibtn" type="button" title="Load a backup">Import</button><button id="abtn" type="button" aria-pressed="false">Admin login</button><button id="tbtn" type="button" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button><button id="svbtn" type="button" title="Save and publish your changes for everyone">Save</button><button id="pubst" type="button" title="Publish changes now" role="status"></button><input id="ifile" type="file" accept="application/json" aria-label="Import backup"></div>
+  <div class="hr"><div class="seg" id="gmsw" role="group" aria-label="Game mode"><button type="button" data-gm="pvp" aria-pressed="true">PVP</button><button type="button" data-gm="speedrun" aria-pressed="false">Speedrun</button></div><input id="q" type="search" placeholder="Search player" aria-label="Search player"><button id="sbtn" type="button" aria-pressed="false">Stats</button><button id="pbtn" type="button" aria-pressed="false" title="How many points each tier is worth">Points</button><button id="dcbtn" type="button" title="Log in with Discord">Log in with Discord</button><button id="cosbtn" type="button" title="Cosmetics">Cosmetics</button><button id="lkbtn" type="button" title="Approve a Discord link request">Link Discord</button><button id="xbtn" type="button" title="Download a backup">Export</button><button id="ibtn" type="button" title="Load a backup">Import</button><button id="abtn" type="button" aria-pressed="false">Admin login</button><button id="tbtn" type="button" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button><button id="svbtn" type="button" title="Save and publish your changes for everyone">Save</button><button id="pubst" type="button" title="Publish changes now" role="status"></button><input id="ifile" type="file" accept="application/json" aria-label="Import backup"></div>
 </header>
 <nav id="nav" aria-label="Gamemode"></nav>
 <div id="ticker" aria-live="polite"><i class="dot"></i><span>Your rating changes will show up here</span></div>
@@ -403,6 +403,7 @@ body:not(.admin) .nadm{display:none!important}
   <section id="stats" hidden=""></section>
   <section id="ptsv" hidden=""></section>
   <section id="newsv" hidden="" aria-label="News"></section>
+  <div class="scroll" id="srv" hidden="" aria-label="Wither Boss speedrun leaderboard"></div>
   <form id="add">
     <strong>Add or update a player</strong>
     <input id="fn" placeholder="Player name" required="" maxlength="16">
@@ -417,6 +418,14 @@ body:not(.admin) .nadm{display:none!important}
     <button type="button" class="danger" id="fdp">Delete player</button>
     <div id="fwarn" style="width:100%"></div>
   </form>
+  <form id="addsr" hidden="">
+    <strong>Add or update a Wither Boss time</strong>
+    <input id="srn" placeholder="Player name" required="" maxlength="16">
+    <input id="srt" placeholder="Time, e.g. 1:23.45" required="" maxlength="10" aria-label="Time, minutes:seconds.hundredths">
+    <button type="submit">Save time</button>
+    <button type="button" class="danger" id="srdt">Delete this run</button>
+    <div id="srwarn" style="width:100%"></div>
+  </form>
 </main>
 <div id="modal" role="dialog" aria-modal="true" aria-label="Player profile"><div class="card" id="card"></div></div>
 </template>
@@ -424,6 +433,8 @@ body:not(.admin) .nadm{display:none!important}
 <script id="app">var _sh=document.getElementById('shell');document.body.insertBefore(_sh.content.cloneNode(true),_sh);
 var ADM=false;
 var NEWS=[];
+var SR=[];
+var SPD=false;
 function sha256(s){
   var u=unescape(encodeURIComponent(s)),l=u.length,N=((l+8>>6)+1)*16,w=[],K=[],H=[],i,j,n,c=0,b,r=function(k,x){return x>>>k|x<<32-k};
   for(n=2;c<64;n++){var pr=1;for(j=2;j*j<=n;j++)if(n%j===0){pr=0;break}if(pr){if(c<8)H[c]=Math.floor(Math.sqrt(n)%1*4294967296)|0;K[c++]=Math.floor(Math.cbrt(n)%1*4294967296)|0}}
@@ -671,7 +682,7 @@ function bars(items){var mx=Math.max.apply(null,items.map(function(i){return i[1
 drawRanks();
 var SV='split',showStats=false,showPts=false,STC=['','#f7cf4f','#a9b8d0','#c9722b','#9b7be6','#6b5f85'];
 function save(){}
-function load(){try{var s=JSON.parse(document.getElementById('state').textContent||'null');if(s&&Array.isArray(s.P)){P.length=0;s.P.forEach(function(x){P.push(x)});BAN.length=0;(s.BAN||[]).forEach(function(x){BAN.push(x)});LOG=s.LOG||[];NEWS=Array.isArray(s.NEWS)?s.NEWS:[];if(LOG.length)drawTicker()}}catch(e){}}
+function load(){try{var s=JSON.parse(document.getElementById('state').textContent||'null');if(s&&Array.isArray(s.P)){P.length=0;s.P.forEach(function(x){P.push(x)});BAN.length=0;(s.BAN||[]).forEach(function(x){BAN.push(x)});LOG=s.LOG||[];NEWS=Array.isArray(s.NEWS)?s.NEWS:[];SR=Array.isArray(s.SR)?s.SR:[];if(LOG.length)drawTicker()}}catch(e){}}
 function drawStats(){
   var el=document.getElementById('stats');if(!el)return;
   var M=MODES.slice(1),
@@ -701,8 +712,8 @@ function drawStats(){
    '<div class="stp"><div class="sth"><h3>Players per rank</h3></div>'+bars(rc)+'</div>';
 }
 document.getElementById('stats').addEventListener('click',function(e){var s=e.target.closest('[data-sv]'),g=e.target.closest('[data-go]');if(s){SV=s.dataset.sv;drawStats()}else if(g){mode=g.dataset.go;showStats=false;render()}});
-document.getElementById('sbtn').addEventListener('click',function(){showStats=!showStats;if(showStats)showPts=false;render()});
-document.getElementById('pbtn').addEventListener('click',function(){showPts=!showPts;if(showPts)showStats=false;render()});
+document.getElementById('sbtn').addEventListener('click',function(){SPD=false;showStats=!showStats;if(showStats)showPts=false;render()});
+document.getElementById('pbtn').addEventListener('click',function(){SPD=false;showPts=!showPts;if(showPts)showStats=false;render()});
 function drawPts(){
   var el=document.getElementById('ptsv');if(!el)return;
   var h='<h2>Points</h2><p class="meta" style="margin:0">How many points each tier is worth. A player\u2019s total is the sum of all their tiers.</p><div class="ptg">';
@@ -717,7 +728,7 @@ var ART=null,DLS=null,PT=0,PEND=false,PUBBING=false;
 function setPub(t){var e=document.getElementById('pubst');if(e)e.textContent=t||''}
 function touch(){if(!ADM)return;PEND=true;sb('','Save \u2022');setPub('Unpublished changes \u2013 publishing\u2026');clearTimeout(PT);PT=setTimeout(doPub,1800);clearTimeout(DT);DT=setTimeout(function(){DT=0;dbFlush()},700)}
 function buildDoc(){
-  var st=JSON.stringify({v:1,P:P,BAN:BAN,LOG:LOG,NEWS:NEWS}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'),g=function(i){return document.getElementById(i)};
+  var st=JSON.stringify({v:1,P:P,BAN:BAN,LOG:LOG,NEWS:NEWS,SR:SR}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'),g=function(i){return document.getElementById(i)};
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>Bot Tiers</title>\n<style id="appstyle">'+g('appstyle').textContent+'</style>\n</head>\n<body>\n<template id="shell">'+g('shell').innerHTML+'</template>\n<script id="state" type="application/json">'+st+'<\/script>\n<script id="app">'+g('app').textContent+'<\/script>\n</body>\n</html>\n';
 }
 function doPub(){
@@ -847,9 +858,9 @@ document.getElementById('add').addEventListener('submit',function(){
   try{var th=localStorage.getItem('bottiers:theme');if(th)r.dataset.theme=th}catch(e){}
   tb.onclick=function(){var dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,n=dark?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('bottiers:theme',n)}catch(e){}};
   var f=document.getElementById('ifile');
-  document.getElementById('xbtn').onclick=function(){if(!ADM)return;var j=JSON.stringify({P:P,BAN:BAN,LOG:LOG,NEWS:NEWS});if(DLS){DLS.save({filename:'bot-tiers-backup.json',data:j}).catch(function(){})}else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='bot-tiers-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}};
+  document.getElementById('xbtn').onclick=function(){if(!ADM)return;var j=JSON.stringify({P:P,BAN:BAN,LOG:LOG,NEWS:NEWS,SR:SR});if(DLS){DLS.save({filename:'bot-tiers-backup.json',data:j}).catch(function(){})}else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='bot-tiers-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}};
   document.getElementById('ibtn').onclick=function(){if(ADM)f.click()};
-  f.onchange=function(){var fl=f.files[0];if(!ADM||!fl)return;var rd=new FileReader();rd.onload=function(){try{var s=JSON.parse(rd.result);if(!Array.isArray(s.P)||!s.P.every(function(x){return x&&typeof x.name==='string'&&x.t&&typeof x.t==='object'}))throw 0;P.length=0;s.P.forEach(function(x){P.push(x)});BAN.length=0;(s.BAN||[]).forEach(function(x){BAN.push(x)});LOG=s.LOG||[];if(Array.isArray(s.NEWS))NEWS=s.NEWS;drawTicker();touch();render()}catch(e){setPub('That file is not a valid Bot Tiers backup.')}};rd.readAsText(fl);f.value=''};
+  f.onchange=function(){var fl=f.files[0];if(!ADM||!fl)return;var rd=new FileReader();rd.onload=function(){try{var s=JSON.parse(rd.result);if(!Array.isArray(s.P)||!s.P.every(function(x){return x&&typeof x.name==='string'&&x.t&&typeof x.t==='object'}))throw 0;P.length=0;s.P.forEach(function(x){P.push(x)});BAN.length=0;(s.BAN||[]).forEach(function(x){BAN.push(x)});LOG=s.LOG||[];if(Array.isArray(s.NEWS))NEWS=s.NEWS;if(Array.isArray(s.SR))SR=s.SR;drawTicker();touch();render()}catch(e){setPub('That file is not a valid Bot Tiers backup.')}};rd.readAsText(fl);f.value=''};
 })();
 (function(){
   var HASH='fac86bdb2af56266744c708adf550b61b881233b8ce3088c0fd840466d3846cf',ab=document.getElementById('abtn');
@@ -878,12 +889,12 @@ function dbFlush(force){
   Object.keys(cur).forEach(function(k){if(LASTW[k]!==cur[k]){var v=cur[k];jobs.push(DB.collection('players').doc(k).set({j:v}).then(function(){LASTW[k]=v}))}});
   Object.keys(LASTW).forEach(function(k){if(!(k in cur))jobs.push(DB.collection('players').doc(k).delete().then(function(){delete LASTW[k]}))});
   if(LASTM!==m)jobs.push(DB.doc('meta/state').set({j:m}).then(function(){LASTM=m}));
-  jobs=jobs.concat(typeof newsJobs==='function'?newsJobs():[]);if(!jobs.length)return;
+  jobs=jobs.concat(typeof newsJobs==='function'?newsJobs():[]).concat(typeof srJobs==='function'?srJobs():[]);if(!jobs.length)return;
   DWR++;
   Promise.all(jobs).then(function(){DWR--;if(typeof tsOk==='function')tsOk();if(!ART){PEND=false;sb('ok','Saved \u2713');setPub('Saved live');setTimeout(function(){sb('','Save');setPub('')},3000)}}).catch(function(){DWR--;if(typeof tsFail==='function')tsFail();sb('err','Not saved');setPub('Couldn\u2019t save \u2013 you need edit access to this page');setTimeout(function(){sb('','Save \u2022')},3500)});
 }
 (function(){try{if(!(window.claude&&claude.use))return;claude.use('db').then(function(d){
-  if(!d)return;DB=d;if(typeof newsListen==='function')newsListen();
+  if(!d)return;DB=d;if(typeof newsListen==='function')newsListen();if(typeof srListen==='function')srListen();
   DB.collection('players').onSnapshot(function(s){
     if(DT||DWR)return;
     if(!s.docs.length){claude.use('user').then(function(u){if(u&&u.canEdit&&u.canEdit())dbFlush(true)}).catch(function(){});return}
@@ -1899,7 +1910,7 @@ render();
   });
 
   /* header buttons */
-  nb.onclick=function(){showNews=true;showStats=false;showPts=false;render();window.scrollTo(0,0)};
+  nb.onclick=function(){showNews=true;showStats=false;showPts=false;SPD=false;render();window.scrollTo(0,0)};
   eb.onclick=function(){toast('Events are coming soon')};
   ['nav','sbtn','pbtn'].forEach(function(i){var e=$(i);if(e)e.addEventListener('click',function(){showNews=false},true)});
   var lg=document.querySelector('.logo');if(lg)lg.addEventListener('click',function(){if(showNews){showNews=false;render()}},true);
@@ -1923,6 +1934,96 @@ render();
     });
   };
   newsSync();
+})();
+
+/* ---- speedrun: Wither Boss leaderboard, timed not tiered ---- */
+(function(){
+  var srv=document.getElementById('srv'),gmsw=document.getElementById('gmsw'),
+      form=document.getElementById('addsr'),srn=document.getElementById('srn'),srt=document.getElementById('srt'),
+      srdt=document.getElementById('srdt'),srwarn=document.getElementById('srwarn'),EDIT=null,SLAST={},SRM='wb';
+  if(!srv||!gmsw||!form)return;
+  srdt.hidden=true;
+  var nav=document.getElementById('nav');
+  nav.addEventListener('click',function(e){
+    if(!SPD)return;var b=e.target.closest('[data-srm]');if(!b)return;
+    SRM=b.getAttribute('data-srm');render();
+  });
+  function fmtTime(s){var m=Math.floor(s/60),sc=s-m*60;return m+':'+(sc<10?'0':'')+sc.toFixed(2)}
+  function parseTime(str){
+    str=(str||'').trim();var m=str.match(/^(?:(\d+):)?(\d{1,3}(?:\.\d{1,3})?)$/);
+    if(!m)return null;var mins=m[1]?parseInt(m[1],10):0,sec=parseFloat(m[2]);
+    if(isNaN(sec)||(m[1]&&sec>=60))return null;var tot=mins*60+sec;return tot>0?tot:null;
+  }
+  function srid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+  function warn(m){srwarn.innerHTML=m?'<div class="warn" role="alert"><p>'+m+'</p></div>':''}
+  function fillForm(r){EDIT=r;srn.value=r?r.name:'';srt.value=r?fmtTime(r.time):'';srdt.hidden=!r;warn('')}
+  function drawSR(){
+    var f=q.value.trim().toLowerCase();
+    var L=SR.filter(function(r){return !f||r.name.toLowerCase().indexOf(f)>-1}).sort(function(a,b){return a.time-b.time});
+    var h=L.length?L.map(function(r,i){return '<div class="row'+(flash===r.name?' flash':'')+'" tabindex="0" role="button" data-srid="'+r.id+'">'+'<div class="rank">'+(i+1)+'</div>'+av(r.name,44)+'<div><div class="name">'+esc(r.name)+'</div></div><div class="pts">'+fmtTime(r.time)+'<span>time</span></div></div>'}).join(''):'<p class="empty">'+(SR.length?'No runs match that search.':'No times yet. Log in as admin to add the first run.')+'</p>';
+    srv.innerHTML=h;
+  }
+  function srSync(){
+    [].forEach.call(gmsw.children,function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-gm')==='speedrun')===SPD))});
+    var g=function(i){return document.getElementById(i)};
+    if(!SPD){
+      srv.hidden=true;form.hidden=true;
+      g('ticker').hidden=false;g('rankbar').hidden=false;
+      return;
+    }
+    g('view').hidden=true;g('stats').hidden=true;g('ptsv').hidden=true;g('add').hidden=true;g('newsv').hidden=true;
+    g('ticker').hidden=true;g('rankbar').hidden=true;
+    g('nav').hidden=false;
+    g('nav').innerHTML='<button type="button" data-srm="overall" aria-pressed="'+(SRM==='overall')+'">Overall</button><button type="button" data-srm="wb" aria-pressed="'+(SRM==='wb')+'">Wither Boss</button>';
+    g('sbtn').setAttribute('aria-pressed','false');g('pbtn').setAttribute('aria-pressed','false');
+    srv.hidden=false;form.hidden=false;
+    drawSR();
+  }
+  var _r0=render;render=function(){var r=_r0.apply(this,arguments);srSync();return r};
+  gmsw.addEventListener('click',function(e){
+    var b=e.target.closest('[data-gm]');if(!b)return;
+    var g=b.getAttribute('data-gm')==='speedrun';if(g===SPD)return;
+    SPD=g;showStats=false;showPts=false;fillForm(null);render();
+  });
+  srv.addEventListener('click',function(e){
+    var b=e.target.closest('[data-srid]');if(!b||!ADM)return;
+    var r=SR.filter(function(x){return x.id===b.getAttribute('data-srid')})[0];if(r)fillForm(r);
+  });
+  form.addEventListener('submit',function(e){
+    e.preventDefault();if(!ADM)return;
+    var name=srn.value.trim();if(!name)return warn('Enter a player name.');
+    var t=parseTime(srt.value);if(t===null)return warn('Time should look like 1:23.45 or 45.20.');
+    if(EDIT){EDIT.name=name;EDIT.time=t;EDIT.ts=Date.now()}
+    else{var ex=SR.filter(function(x){return x.name.toLowerCase()===name.toLowerCase()})[0];
+      if(ex){ex.name=name;ex.time=t;ex.ts=Date.now()}else SR.push({id:srid(),name:name,time:t,ts:Date.now()});
+    }
+    flash=name;fillForm(null);touch();render();
+  });
+  srdt.addEventListener('click',function(){
+    if(!ADM||!EDIT)return;
+    SR=SR.filter(function(x){return x!==EDIT});
+    fillForm(null);touch();render();
+  });
+  function hasDB(){return typeof DB!=='undefined'&&!!DB}
+  window.srJobs=function(){
+    var jobs=[],cur={};if(!hasDB())return jobs;
+    SR.forEach(function(r){cur[r.id]=JSON.stringify(r)});
+    Object.keys(cur).forEach(function(k){if(SLAST[k]!==cur[k]){var v=cur[k];jobs.push(DB.collection('speedrun').doc(k).set({j:v}).then(function(){SLAST[k]=v}))}});
+    Object.keys(SLAST).forEach(function(k){if(!(k in cur))jobs.push(DB.collection('speedrun').doc(k).delete().then(function(){delete SLAST[k]}))});
+    return jobs;
+  };
+  window.srListen=function(){
+    DB.collection('speedrun').onSnapshot(function(s){
+      if(DT||DWR)return;
+      if(!s.docs.length){if(SR.length){SR=[];SLAST={};render()}return}
+      var L=[],W={};
+      s.docs.forEach(function(x){try{var j=x.data().j;L.push(JSON.parse(j));W[x.id]=j}catch(e){}});
+      SLAST=W;L.sort(function(a,b){return a.time-b.time});
+      if(JSON.stringify(SR)===JSON.stringify(L))return;
+      SR=L;render();
+    });
+  };
+  srSync();
 })();
 
 /* ---- title page: choose a tierlist ---- */
