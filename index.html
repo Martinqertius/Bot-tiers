@@ -789,7 +789,7 @@ try{var sv=+sessionStorage.getItem('bt:saved');if(sv&&Date.now()-sv<20000){sessi
 document.getElementById('pubst').addEventListener('click',function(){clearTimeout(PT);doPub()});
 load();
 var pendingSkin=null;
-function skinOf(n){var a=P.concat(BAN),i;for(i=0;i<a.length;i++)if(a[i].name===n)return a[i].skin||null;return null}
+function skinOf(n){var a=P.concat(BAN),i;for(i=0;i<a.length;i++)if(a[i].name===n)return a[i].skin||null;var l=String(n).toLowerCase();for(i=0;i<a.length;i++)if(a[i].name.toLowerCase()===l)return a[i].skin||null;return null}
 function readHead(f,cb){
   var r=new FileReader();
   r.onerror=function(){cb(null)};
@@ -914,20 +914,20 @@ function dbFlush(force){
 /* ---- GitHub Pages mode: everyone loads data.json, the admin saves it through the GitHub API ---- */
 var ONGH=!(window.claude&&claude.use),GH=null;
 try{GH=JSON.parse(localStorage.getItem('bottiers:gh')||'null')}catch(e){}
-function applyState(s){try{if(!s||!Array.isArray(s.P))return;if(JSON.stringify(s.P)===JSON.stringify(P)&&JSON.stringify(s.BAN||[])===JSON.stringify(BAN)&&JSON.stringify(s.LOG||LOG)===JSON.stringify(LOG)&&JSON.stringify(s.NEWS||NEWS)===JSON.stringify(NEWS))return;P.length=0;s.P.forEach(function(x){P.push(x)});BAN.length=0;(s.BAN||[]).forEach(function(x){BAN.push(x)});LOG=s.LOG||LOG;if(Array.isArray(s.NEWS))NEWS=s.NEWS;drawTicker();render()}catch(e){}}
+function applyState(s){try{if(!s||!Array.isArray(s.P))return;if(JSON.stringify(s.P)===JSON.stringify(P)&&JSON.stringify(s.BAN||[])===JSON.stringify(BAN)&&JSON.stringify(s.LOG||LOG)===JSON.stringify(LOG)&&JSON.stringify(s.NEWS||NEWS)===JSON.stringify(NEWS)&&JSON.stringify(s.SR||SR)===JSON.stringify(SR))return;P.length=0;s.P.forEach(function(x){P.push(x)});BAN.length=0;(s.BAN||[]).forEach(function(x){BAN.push(x)});LOG=s.LOG||LOG;if(Array.isArray(s.NEWS))NEWS=s.NEWS;if(Array.isArray(s.SR))SR=s.SR;drawTicker();render()}catch(e){}}
 function ghLoad(){if(PEND||PUBBING)return;fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(applyState).catch(function(){})}
 function ghHdr(){return {Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json'}}
 function ghUrl(){return 'https://api.github.com/repos/'+GH.repo+'/contents/data.json'}
 function ghAdminLoad(){if(!ONGH||!GH||!ADM||PEND||PUBBING)return;var h=ghHdr();h.Accept='application/vnd.github.raw+json';fetch(ghUrl()+'?ref='+encodeURIComponent(GH.branch)+'&t='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(applyState).catch(function(){})}
 function ghSave(retry){
   PUBBING=true;sb('saving','Saving\u2026');setPub('Saving to GitHub\u2026');
-  var body=JSON.stringify({v:1,P:P,BAN:BAN,LOG:LOG,NEWS:NEWS});
+  var body=JSON.stringify({v:1,P:P,BAN:BAN,LOG:LOG,NEWS:NEWS,SR:SR});
   fetch(ghUrl()+'?ref='+encodeURIComponent(GH.branch),{headers:ghHdr(),cache:'no-store'}).then(function(r){return r.status===404?{}:r.json()}).then(function(j){
     var o={message:'Update tier list',content:btoa(unescape(encodeURIComponent(body))),branch:GH.branch};if(j&&j.sha)o.sha=j.sha;
     return fetch(ghUrl(),{method:'PUT',headers:ghHdr(),body:JSON.stringify(o)})
   }).then(function(r){
     PUBBING=false;
-    if(r.ok){var same=JSON.stringify({v:1,P:P,BAN:BAN,LOG:LOG,NEWS:NEWS})===body;if(same)PEND=false;else{clearTimeout(PT);PT=setTimeout(doPub,500)}sb('ok','Saved \u2713');setPub('Saved to GitHub \u2013 others see it in about a minute');setTimeout(function(){sb('','Save');if(!PEND)setPub('')},4000)}
+    if(r.ok){var same=JSON.stringify({v:1,P:P,BAN:BAN,LOG:LOG,NEWS:NEWS,SR:SR})===body;if(same)PEND=false;else{clearTimeout(PT);PT=setTimeout(doPub,500)}sb('ok','Saved \u2713');setPub('Saved to GitHub \u2013 others see it in about a minute');setTimeout(function(){sb('','Save');if(!PEND)setPub('')},4000)}
     else if(r.status===409&&!retry)ghSave(true);
     else{sb('err','Not saved');setPub('GitHub refused the save ('+r.status+') \u2013 check the repo, branch and token');setTimeout(function(){sb('','Save \u2022')},3500)}
   }).catch(function(){PUBBING=false;sb('err','Not saved');setPub('Couldn\u2019t reach GitHub');setTimeout(function(){sb('','Save \u2022')},3500)});
@@ -1957,6 +1957,18 @@ render();
   function srid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
   function warn(m){srwarn.innerHTML=m?'<div class="warn" role="alert"><p>'+m+'</p></div>':''}
   function fillForm(r){EDIT=r;srn.value=r?r.name:'';srt.value=r?fmtTime(r.time):'';srdt.hidden=!r;warn('')}
+  function sameName(a,b){return String(a).toLowerCase()===String(b).toLowerCase()}
+  function srRank(r){var L=SR.slice().sort(function(a,b){return a.time-b.time}),i=0;while(i<L.length&&L[i].time<r.time)i++;return i+1}
+  function srCard(r){
+    var rk=srRank(r),h='<div class="top">'+av(r.name,96)+'<div><h3>'+esc(r.name)+'</h3><div class="pst"><div class="r'+Math.min(rk,4)+'"><span>Speedrun rank</span><b>#'+rk+'</b></div><div><span>Wither Boss</span><b>'+fmtTime(r.time)+'</b></div></div></div></div>'
+      +'<p class="meta">This player has no PVP tiers yet.</p><p><button id="x" type="button">Close</button></p>';
+    card.innerHTML=h;openM();
+  }
+  function openSR(r){
+    var pl=P.filter(function(x){return sameName(x.name,r.name)})[0],bp=BAN.filter(function(x){return sameName(x.name,r.name)})[0];
+    if(pl)openProfile(pl.name);else if(bp)openProfile(bp.name);else srCard(r);
+    if(ADM)fillForm(r);
+  }
   function drawSR(){
     var f=q.value.trim().toLowerCase();
     var L=SR.filter(function(r){return !f||r.name.toLowerCase().indexOf(f)>-1}).sort(function(a,b){return a.time-b.time});
@@ -1988,20 +2000,18 @@ render();
   srv.addEventListener('click',function(e){
     var b=e.target.closest('[data-srid]');if(!b)return;
     var r=SR.filter(function(x){return x.id===b.getAttribute('data-srid')})[0];if(!r)return;
-    openProfile(r.name);
-    if(ADM)fillForm(r);
+    openSR(r);
   });
   srv.addEventListener('keydown',function(e){
     if(e.key!=='Enter'&&e.key!==' ')return;
     var b=e.target.closest('[data-srid]');if(!b)return;
     e.preventDefault();
     var r=SR.filter(function(x){return x.id===b.getAttribute('data-srid')})[0];if(!r)return;
-    openProfile(r.name);
-    if(ADM)fillForm(r);
+    openSR(r);
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();if(!ADM)return;
-    var name=srn.value.trim();if(!name)return warn('Enter a player name.');
+    var name=srn.value.trim();if(!name)return warn('Enter a player name.');var pm=P.filter(function(x){return sameName(x.name,name)})[0];if(pm)name=pm.name;
     var t=parseTime(srt.value);if(t===null)return warn('Time should look like 1:23.45 or 45.20.');
     if(EDIT){EDIT.name=name;EDIT.time=t;EDIT.ts=Date.now()}
     else{var ex=SR.filter(function(x){return x.name.toLowerCase()===name.toLowerCase()})[0];
