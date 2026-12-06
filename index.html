@@ -1960,15 +1960,23 @@ render();
   function sameName(a,b){return String(a).toLowerCase()===String(b).toLowerCase()}
   function srRank(r){var L=SR.slice().sort(function(a,b){return a.time-b.time}),i=0;while(i<L.length&&L[i].time<r.time)i++;return i+1}
   function srCard(r){
-    var rk=srRank(r),h='<div class="top">'+av(r.name,96)+'<div><h3>'+esc(r.name)+'</h3><div class="pst"><div class="r'+Math.min(rk,4)+'"><span>Speedrun rank</span><b>#'+rk+'</b></div><div><span>Wither Boss</span><b>'+fmtTime(r.time)+'</b></div></div></div></div>'
-      +'<p class="meta">This player has no PVP tiers yet.</p><p><button id="x" type="button">Close</button></p>';
-    card.innerHTML=h;openM();
+    var L=SR.slice().sort(function(a,b){return a.time-b.time}),rk=srRank(r),best=L[0],gap=r.time-best.time,
+      prev=rk>1?L[rk-2]:null,
+      st='<div class="r'+Math.min(rk,4)+'"><span>Speedrun rank</span><b>#'+rk+'</b></div>'
+        +'<div><span>Wither Boss</span><b>'+fmtTime(r.time)+'</b></div>';
+    var info='<p class="meta">'+(rk===1?'Fastest run on the board.':fmtTime(gap)+' behind #1'+(prev&&prev!==best?' \u00b7 '+fmtTime(r.time-prev.time)+' behind #'+(rk-1):''))
+      +(r.ts?' \u00b7 set '+fd(r.ts):'')+' \u00b7 '+rk+' of '+L.length+' runners</p>';
+    card.innerHTML='<div class="top">'+av(r.name,96)+'<div><h3>'+esc(r.name)+'</h3><div class="pst">'+st+'</div></div></div>'+info
+      +'<p><button id="x" type="button">Close</button>'+(ADM?' <button id="sredit" type="button" data-sid="'+r.id+'">Edit run</button> <button id="srdel" type="button" class="danger" data-sid="'+r.id+'">Delete run</button>':'')+'</p>';
+    openM();
   }
-  function openSR(r){
-    var pl=P.filter(function(x){return sameName(x.name,r.name)})[0],bp=BAN.filter(function(x){return sameName(x.name,r.name)})[0];
-    if(pl)openProfile(pl.name);else if(bp)openProfile(bp.name);else srCard(r);
-    if(ADM)fillForm(r);
-  }
+  function openSR(r){srCard(r);if(ADM)fillForm(r)}
+  card.addEventListener('click',function(e){
+    var t=e.target;if(!ADM||!t.id||(t.id!=='sredit'&&t.id!=='srdel'))return;
+    var r=SR.filter(function(x){return x.id===t.getAttribute('data-sid')})[0];if(!r)return;
+    if(t.id==='sredit'){fillForm(r);closeP();srn.focus()}
+    else{SR=SR.filter(function(x){return x!==r});fillForm(null);closeP();touch();render()}
+  });
   function drawSR(){
     var f=q.value.trim().toLowerCase();
     var L=SR.filter(function(r){return !f||r.name.toLowerCase().indexOf(f)>-1}).sort(function(a,b){return a.time-b.time});
