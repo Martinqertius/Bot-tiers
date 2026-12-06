@@ -1986,8 +1986,18 @@ render();
     SPD=g;showStats=false;showPts=false;fillForm(null);render();
   });
   srv.addEventListener('click',function(e){
-    var b=e.target.closest('[data-srid]');if(!b||!ADM)return;
-    var r=SR.filter(function(x){return x.id===b.getAttribute('data-srid')})[0];if(r)fillForm(r);
+    var b=e.target.closest('[data-srid]');if(!b)return;
+    var r=SR.filter(function(x){return x.id===b.getAttribute('data-srid')})[0];if(!r)return;
+    openProfile(r.name);
+    if(ADM)fillForm(r);
+  });
+  srv.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    var b=e.target.closest('[data-srid]');if(!b)return;
+    e.preventDefault();
+    var r=SR.filter(function(x){return x.id===b.getAttribute('data-srid')})[0];if(!r)return;
+    openProfile(r.name);
+    if(ADM)fillForm(r);
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();if(!ADM)return;
