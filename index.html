@@ -124,7 +124,7 @@ body:not(.admin) #add,body:not(.admin) #addsr,body:not(.admin) #xbtn,body:not(.a
 #card.pglow{border-color:color-mix(in srgb,var(--glow) 75%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--glow) 40%,transparent),0 0 12px 0 color-mix(in srgb,var(--glow) 60%,transparent),0 4px 22px -6px var(--glow),inset 0 0 22px -10px var(--glow)}
 .pst .r1{border-color:#d4a017;color:#d4a017}.pst .r2{border-color:#8e97a8}.pst .r3{border-color:#b8742f;color:#b8742f}
 .fight{display:inline-flex;align-items:center;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.fight.won{background:#1f9d55}.fight.lost{background:#c0392b}
+.fight.na{background:#6b7280}.fight.won{background:#1f9d55}.fight.lost{background:#c0392b}
 #ticker .big .fight,.card .fight{color:#fff!important;opacity:1!important}
 .fx{border:0!important;background:none!important;padding:0 2px 0 4px;margin:0;font-size:12px;line-height:1;color:var(--mute)!important;cursor:pointer;white-space:nowrap}.fx:hover{color:var(--acc)!important}
 body:not(.admin) .fx{display:none!important}
@@ -404,13 +404,14 @@ body:not(.admin) .nadm{display:none!important}
   <section id="ptsv" hidden=""></section>
   <section id="newsv" hidden="" aria-label="News"></section>
   <div class="scroll" id="srv" hidden="" aria-label="Wither Boss speedrun leaderboard"></div>
+  <datalist id="testers"><option value="CZSK PROMOTION"></option></datalist>
   <form id="add">
     <strong>Add or update a player</strong>
     <input id="fn" placeholder="Player name" required="" maxlength="16">
     <select id="fm"></select>
     <select id="ft"></select>
-    <input id="fs" placeholder="Score, e.g. 1-0 (optional)" maxlength="7" size="22" aria-label="Score, player first (optional)">
-    <input id="fts" placeholder="Tester name (optional)" maxlength="16" size="20" aria-label="Tester name (optional)">
+    <input id="fs" placeholder="Score, e.g. 1-0 or x-x (optional)" maxlength="7" size="22" aria-label="Score, player first (optional)">
+    <input id="fts" list="testers" placeholder="Tester name (optional)" maxlength="16" size="20" aria-label="Tester name (optional)">
     <select id="ftl" aria-label="Tester tier"></select>
     
     <button type="submit">Save rating</button>
@@ -499,11 +500,12 @@ var fm=document.getElementById("fm"),ft=document.getElementById("ft");
 MODES.slice(1).forEach(function(m){fm.add(new Option(m,m))});
 TIERS.forEach(function(t){ft.add(new Option(t,t))});
 document.getElementById("ftl").innerHTML='<option value="">Tester tier</option>'+TIERS.map(function(t){return "<option>"+t+"</option>"}).join("");
+document.addEventListener("input",function(e){var id=e.target.id,sel=id==="fts"?"ftl":id==="fct"?"fcl":"";if(sel&&/^czsk promotion$/i.test(e.target.value.trim()))document.getElementById(sel).value=""});
 document.getElementById("add").onsubmit=function(e){
   e.preventDefault();if(!ADM)return;
   var name=document.getElementById("fn").value.trim();if(!name)return;
   var fo=null,sc=document.getElementById("fs").value.trim(),tn=document.getElementById("fts").value.trim(),tl=document.getElementById("ftl").value,fwb=document.getElementById("fwarn"),bad=function(m){fwb.innerHTML='<div class="warn" role="alert"><p>'+m+'</p></div>'};
-  if(tn&&!/^\w{3,16}$/.test(tn))return bad("Enter a valid tester name.");
+  if(/^czsk promotion$/i.test(tn)){tn="CZSK PROMOTION";tl=""}else if(tn&&!/^\w{3,16}$/.test(tn))return bad("Enter a valid tester name.");
   if((tn||tl)&&!sc)return bad("Add the score too, so the tester can be saved with the fight.");
   if(sc){var ns=normScore(sc),rs=ns&&scRes(ns);if(!rs){document.getElementById("fwarn").innerHTML='<div class="warn" role="alert"><p>Score should look like 1-0 or 0-10 (the player\u2019s score first, no ties).</p></div>';return}fo={r:rs,s:ns};if(tn)fo.tt=tn;if(tl)fo.tl=tl}
   var p=P.filter(function(x){return x.name.toLowerCase()===name.toLowerCase()})[0];
@@ -608,9 +610,9 @@ function drawTicker(){
 document.getElementById('ticker').addEventListener('click',function(e){var d=e.target.closest('[data-dx]');if(d){if(!ADM)return;e.stopPropagation();LOG.splice(+d.dataset.dx,1);touch();drawTicker();return}var s=e.target.closest('[data-pn]');if(s){if(s.dataset.li!==undefined)openFight(+s.dataset.li);else openProfile(s.dataset.pn)}});
 /* ---- fight history: stored on each tier-history entry, shown in the profile and the live updates board ---- */
 var FT=null;
-function normScore(s){s=(s||"").trim();if(!s)return "";var m=/^(\d{1,3})\s*[-\u2013:]\s*(\d{1,3})$/.exec(s);return m?m[1]+"-"+m[2]:null}
-function fightText(f){var w=[f.tt,f.tl].filter(Boolean).join(", ");return f.r+(f.s?" "+f.s:"")+(w?" ("+w+")":"")}
-function fchips(e){return (e&&e.f||[]).map(function(f){return '<span class="fight '+(f.r==="Won"?"won":"lost")+'">'+esc(fightText(f))+'</span>'}).join("")}
+function normScore(s){s=(s||"").trim();if(!s)return "";if(/^x(\s*[-\u2013:]\s*x)?$/i.test(s))return "X";var m=/^(\d{1,3})\s*[-\u2013:]\s*(\d{1,3})$/.exec(s);return m?m[1]+"-"+m[2]:null}
+function fightText(f){var w=[f.tt,f.tl].filter(Boolean).join(", ");return (f.r==="X"?"X":f.r+(f.s?" "+f.s:""))+(w?" ("+w+")":"")}
+function fchips(e){return (e&&e.f||[]).map(function(f){return '<span class="fight '+(f.r==="Won"?"won":f.r==="X"?"na":"lost")+'">'+esc(fightText(f))+'</span>'}).join("")}
 function histRows(p,m,L){return '<div>'+L.map(function(e,k){return {e:e,k:k}}).reverse().map(function(o){var e=o.e,ds=' data-hm="'+esc(m)+'" data-hp="'+esc(p.name)+'"';return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12px"><span class="chip '+cls(e.t)+'">'+e.t+'</span><span class="meta">'+fd(e.ts)+'</span>'+(e.ev?'<span class="fight won">+Eval</span>':'')+fchips(e)+'<button type="button" class="fx" data-hf="'+o.k+'"'+ds+'>+ Fight</button>'+(canEv(e.t)?'<button type="button" class="fx" data-he="'+o.k+'"'+ds+'>'+(e.ev?'Remove eval':'+ Eval')+'</button>':'')+(canEv(e.t)&&e.ev&&e.ev.x?'<div class="meta" style="width:100%;white-space:pre-wrap">Eval: '+esc(e.ev.x)+(e.ev.by?' ('+esc(e.ev.by)+')':'')+'</div>':'')+'</div>'}).join("")+'</div>'}
 function getE(){if(!FT)return null;var p=P.filter(function(x){return x.name===FT.n})[0];if(!p)return null;return hist(p,FT.m)[FT.k]||null}
 function entryFor(l){var p=P.filter(function(x){return x.name===l.n})[0];if(!p||!l.m||!p.t[l.m])return null;var L=hist(p,l.m),k=-1,i;for(i=L.length-1;i>=0;i--)if(L[i].t===l.t){k=i;break}return k<0?null:{n:p.name,m:l.m,k:k}}
@@ -626,15 +628,15 @@ function drawFight(){
   if(!e){card.innerHTML='<h3>Fight history</h3><p class="meta">No tier history found for this rating.</p><p><button type="button" id="fcprof">View profile</button> <button type="button" id="x">Close</button></p>';return}
   var fs=e.f||[];
   card.innerHTML='<h3>Fight history</h3><p class="meta">'+esc(FT.n)+' &middot; '+esc(e.t)+' in '+esc(FT.m)+' &middot; '+fd(e.ts)+'</p>'+
-    '<div>'+(fs.length?fs.map(function(f,k){return '<p style="display:flex;align-items:center;gap:8px;margin:8px 0 0"><span class="fight '+(f.r==="Won"?"won":"lost")+'">'+esc(fightText(f))+'</span><button type="button" class="fx" data-ffrm="'+k+'" aria-label="Remove this fight" title="Remove this fight" style="font-size:16px">\u00d7</button></p>'}).join(""):'<p class="meta">No fights added yet.</p>')+'</div>'+
-    (ADM?'<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select id="fcr" aria-label="Result"><option>Won</option><option>Lost</option></select><input id="fcs" placeholder="Score, e.g. 5-6" maxlength="7" size="12" aria-label="Score"><input id="fct" placeholder="Tester name" maxlength="16" size="14" aria-label="Tester name"><select id="fcl" aria-label="Tester tier"><option value="">Tester tier</option>'+TIERS.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select><button type="button" id="fcadd">Add fight</button></p><p id="fce" class="meta" style="color:#c0392b" role="alert"></p>':'')+
+    '<div>'+(fs.length?fs.map(function(f,k){return '<p style="display:flex;align-items:center;gap:8px;margin:8px 0 0"><span class="fight '+(f.r==="Won"?"won":f.r==="X"?"na":"lost")+'">'+esc(fightText(f))+'</span><button type="button" class="fx" data-ffrm="'+k+'" aria-label="Remove this fight" title="Remove this fight" style="font-size:16px">\u00d7</button></p>'}).join(""):'<p class="meta">No fights added yet.</p>')+'</div>'+
+    (ADM?'<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select id="fcr" aria-label="Result"><option>Won</option><option>Lost</option></select><input id="fcs" placeholder="Score, e.g. 5-6" maxlength="7" size="12" aria-label="Score"><input id="fct" list="testers" placeholder="Tester name" maxlength="16" size="14" aria-label="Tester name"><select id="fcl" aria-label="Tester tier"><option value="">Tester tier</option>'+TIERS.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select><button type="button" id="fcadd">Add fight</button></p><p id="fce" class="meta" style="color:#c0392b" role="alert"></p>':'')+
     '<p><button type="button" id="fcprof">View profile</button> <button type="button" id="x">Close</button></p>';
 }
 function addFight(){
   var e=getE(),er=document.getElementById("fce");if(!e)return;
   var s=normScore(document.getElementById("fcs").value);
   if(s===null){er.textContent="Score should look like 5-6.";return}
-  e.f=e.f||[];e.f.push({r:document.getElementById("fcr").value,s:s,tt:document.getElementById("fct").value.trim(),tl:document.getElementById("fcl").value});
+  e.f=e.f||[];var tt=document.getElementById("fct").value.trim(),pr=/^czsk promotion$/i.test(tt);e.f.push({r:s==="X"?"X":document.getElementById("fcr").value,s:s,tt:pr?"CZSK PROMOTION":tt,tl:pr?"":document.getElementById("fcl").value});
   touch();drawFight();document.getElementById("fcs").focus();
 }
 function backToProfile(){var n=FT.n,m=FT.m;openProfile(n);var p=P.filter(function(x){return x.name===n})[0];if(p&&p.t[m])showHist(n,m)}
@@ -1322,7 +1324,7 @@ function tsFail(){if(TSP){TSP=false;tsMsg('Applied here, but it couldn\u2019t be
 var REQ=[];try{REQ=JSON.parse(localStorage.getItem('bottiers:req')||'[]')||[]}catch(e){}
 function rqSave(){try{localStorage.setItem('bottiers:req',JSON.stringify(REQ))}catch(e){}}
 function rqEnc(o){return 'BT1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
-function scRes(s){var m=/^(\d{1,3})-(\d{1,3})$/.exec(String(s||''));if(!m||+m[1]===+m[2])return null;return +m[1]>+m[2]?'Won':'Lost'}
+function scRes(s){if(s==='X')return 'X';var m=/^(\d{1,3})-(\d{1,3})$/.exec(String(s||''));if(!m||+m[1]===+m[2])return null;return +m[1]>+m[2]?'Won':'Lost'}
 function rqVal(o){
   if(o&&o.type==='equip'){if(!/^\w{3,16}$/.test(String(o.me))||typeof o.cos!=='string'||(o.cos&&!cosOf(o.cos)))return null;return o}
   if(!o||(o.type!=='give'&&o.type!=='eval')||!/^\w{3,16}$/.test(String(o.me))||!/^\w{3,16}$/.test(String(o.n))||MODES.indexOf(o.kit)<1)return null;
@@ -1357,7 +1359,7 @@ function rqCheck(o){
   if(l&&String(o.d)!==String(l))return {ok:false,msg:'The Discord account on this request isn\u2019t the one linked to '+tp.name+'.'};
   return d;
 }
-function rqDesc(o){return o.type==='give'?'Give <b>'+esc(o.tier)+'</b> to <b>'+esc(o.n)+'</b> in <b>'+esc(o.kit)+'</b> \u2013 score <b>'+esc(o.s)+'</b> ('+esc(o.n)+' '+scRes(o.s).toLowerCase()+')':'Toggle <b>+Eval</b> on <b>'+esc(o.n)+'</b> in <b>'+esc(o.kit)+'</b>'}
+function rqDesc(o){return o.type==='give'?'Give <b>'+esc(o.tier)+'</b> to <b>'+esc(o.n)+'</b> in <b>'+esc(o.kit)+'</b> \u2013 score <b>'+esc(o.s)+'</b> '+(o.s==='X'?'':'('+esc(o.n)+' '+scRes(o.s).toLowerCase()+')'):'Toggle <b>+Eval</b> on <b>'+esc(o.n)+'</b> in <b>'+esc(o.kit)+'</b>'}
 function reqModal(msg){
   if(!ADM)return;
   var items=[];
@@ -1375,7 +1377,7 @@ function reqModal(msg){
   showM(h+'<p>'+CLOSE+'</p>',tsEl('rqbtn'));
 }
 function drawRq(){var b=tsEl('rqbtn'),n=REQ.length+SRQ.length+GRQ.filter(function(x){return x.o.type!=='equip'}).length;if(b){b.textContent='Inbox'+(n?' ('+n+')':'');b.classList.toggle('rqnew',n>0)}}
-function tsOpts(me,kit){var i=TIERS.indexOf(me.t[kit]);return TIERS.filter(function(t,k){return k>=i}).map(function(t){return '<option>'+t+'</option>'}).join('')}
+function tsOpts(me,kit){var i=ADM?0:TIERS.indexOf(me.t[kit]);return TIERS.filter(function(t,k){return k>=i}).map(function(t){return '<option>'+t+'</option>'}).join('')}
 function tsMe(){return ME?dcFind():null}
 function tsFindP(n){return P.filter(function(x){return x.name.toLowerCase()===n.toLowerCase()})[0]}
 function testerTools(pref){
@@ -1383,29 +1385,30 @@ function testerTools(pref){
   if(!me)return showM('<h3>Tester tools</h3><p class="meta">Log in with Discord and link your Minecraft account first.</p><p>'+CLOSE+'</p>',b);
   var kits=testerKits(me).filter(function(m){return me.t[m]});
   if(!kits.length)return showM('<h3>Tester tools</h3><p class="meta">'+(testerKits(me).length?'You need a tier of your own in the kit you test before you can give tiers.':'You aren\u2019t a tester yet.')+'</p><p>'+CLOSE+'</p>',b);
-  showM('<h3>Tester tools</h3><p class="meta" style="font-size:13px">You can ask for a tier up to your own tier in that kit (for example HT3 lets you ask for HT3 or lower), and for +Eval. The owner has to approve every request.</p><p><input id="tsn" placeholder="Minecraft name" maxlength="16" style="width:100%" value="'+esc(pref||'')+'" data-focus></p><p class="dcrow"><select id="tsk" aria-label="Kit">'+kits.map(function(m){return '<option value="'+m+'">'+m+' (you: '+me.t[m]+')</option>'}).join('')+'</select><select id="tst" aria-label="Tier">'+tsOpts(me,kits[0])+'</select></p><p><input id="tss" placeholder="Score, e.g. 1-0" maxlength="7" style="width:100%" aria-label="Score"></p><p class="meta" style="font-size:12px">Score is the player first: 1-0 means the player won, 0-1 means the player lost. Needed for a tier request.</p><p id="tsr" class="meta" role="status"></p><div id="tsc"></div><p class="dcrow"><button id="tsgo" type="button">Request tier</button><button id="tsev" type="button">Request +Eval</button><button id="tsdc" type="button">Make tier card</button> '+CLOSE+'</p>',b);
+  showM('<h3>Tester tools</h3><p class="meta" style="font-size:13px">You can ask for a tier up to your own tier in that kit (for example HT3 lets you ask for HT3 or lower), and for +Eval. The owner has to approve every request.'+(ADM?' As admin you can also give yourself any tier.':'')+'</p><p><input id="tsn" placeholder="Minecraft name" maxlength="16" style="width:100%" value="'+esc(pref||'')+'" data-focus></p><p class="dcrow"><select id="tsk" aria-label="Kit">'+kits.map(function(m){return '<option value="'+m+'">'+m+' (you: '+me.t[m]+')</option>'}).join('')+'</select><select id="tst" aria-label="Tier">'+tsOpts(me,kits[0])+'</select></p><p><input id="tss" placeholder="Score, e.g. 1-0" maxlength="7" style="width:100%" aria-label="Score"></p><p class="meta" style="font-size:12px">Score is the player first: 1-0 means the player won, 0-1 means the player lost. Needed for a tier request.</p><p id="tsr" class="meta" role="status"></p><div id="tsc"></div><p class="dcrow"><button id="tsgo" type="button">Request tier</button><button id="tsev" type="button">Request +Eval</button><button id="tsdc" type="button">Make tier card</button> '+CLOSE+'</p>',b);
 }
 function tsCheck(){
   var me=tsMe();if(!me)return null;
   var n=tsEl('tsn').value.trim(),kit=tsEl('tsk').value;
   if(!/^\w{3,16}$/.test(n)){tsMsg('Enter a valid Minecraft name.',true);return null}
   if(testerKits(me).indexOf(kit)<0||!me.t[kit]){tsMsg('You aren\u2019t a tester in '+kit+'.',true);return null}
-  if(n.toLowerCase()===me.name.toLowerCase()){tsMsg('You can\u2019t change your own tier.',true);return null}
+  if(!ADM&&n.toLowerCase()===me.name.toLowerCase()){tsMsg('You can\u2019t change your own tier.',true);return null}
   return {me:me,n:n,kit:kit,mi:TIERS.indexOf(me.t[kit])};
 }
 /* Applies one tester action to a state {P,BAN,LOG}; used on the local list and again on the freshly loaded saved list. */
-function tsApply(act,S){
+function tsApply(act,S,adm){
   var lc=function(s){return String(s).toLowerCase()},kit=act.kit;
   var meP=S.P.filter(function(x){return lc(x.name)===lc(act.me)})[0];
   if(!meP||(meP.tr||[]).indexOf(kit)<0||!meP.t[kit]||MODES.indexOf(kit)<1)return {ok:false,msg:'You aren\u2019t a tester in '+kit+'.'};
-  if(lc(act.n)===lc(meP.name))return {ok:false,msg:'You can\u2019t change your own tier.'};
+  var self=lc(act.n)===lc(meP.name),boss=adm&&self&&act.type==='give';
+  if(self&&!boss)return {ok:false,msg:'You can\u2019t change your own tier.'};
   var mi=TIERS.indexOf(meP.t[kit]),p=S.P.filter(function(x){return lc(x.name)===lc(act.n)})[0];
   if(act.type==='give'){
     var tier=act.tier;
     if(TIERS.indexOf(tier)<0)return {ok:false,msg:'Unknown tier.'};
-    if(TIERS.indexOf(tier)<mi)return {ok:false,msg:'You can\u2019t give a tier higher than your own ('+meP.t[kit]+').'};
-    if(p&&p.t[kit]&&TIERS.indexOf(p.t[kit])<mi)return {ok:false,msg:p.name+' is above your tier in '+kit+'.'};
-    var fi=null;if(act.s){var rs=scRes(act.s);if(!rs)return {ok:false,msg:'The score can\u2019t be a tie.'};fi={r:rs,s:act.s,tt:meP.name,tl:meP.t[kit]}}
+    if(!boss&&TIERS.indexOf(tier)<mi)return {ok:false,msg:'You can\u2019t give a tier higher than your own ('+meP.t[kit]+').'};
+    if(!boss&&p&&p.t[kit]&&TIERS.indexOf(p.t[kit])<mi)return {ok:false,msg:p.name+' is above your tier in '+kit+'.'};
+    var fi=null;if(act.s){var rs=scRes(act.s);if(!rs)return {ok:false,msg:'The score can\u2019t be a tie.'};fi={r:rs,s:act.s,tt:act.promo?'CZSK PROMOTION':meP.name,tl:act.promo?'':meP.t[kit]}}
     if(!p){var bi=S.BAN.map(function(x){return lc(x.name)}).indexOf(lc(act.n));if(bi>-1){p=S.BAN.splice(bi,1)[0];delete p.ban;p.t={};S.P.push(p)}else{p={name:act.n,region:'\u2013',t:{}};S.P.push(p)}}
     var old=p.t[kit],hh=hist(p,kit),en={t:tier,ts:Date.now()};if(fi)en.f=[fi];hh.push(en);p.t[kit]=tier;
     if(TIERS.indexOf(tier)<=4){S.LOG.unshift({s:p.name+(old?' moved from '+old+' to ':' set to ')+tier+' in '+kit,n:p.name,m:kit,t:tier,big:true,d:sd()});if(S.LOG.length>6)S.LOG.length=6}
@@ -1421,7 +1424,7 @@ function tsApply(act,S){
 function tsRequest(type){
   var c=tsCheck();if(!c)return;
   var act={type:type,me:c.me.name,n:c.n,kit:c.kit};if(type==='give'){act.tier=tsEl('tst').value;var sc=normScore(tsEl('tss').value);if(!sc)return tsMsg('Enter the score like 1-0 (the player first).',true);if(!scRes(sc))return tsMsg('The score can\u2019t be a tie.',true);act.s=sc}
-  if(ADM){var r0=tsApply(act,{P:P,BAN:BAN,LOG:LOG});if(!r0.ok)return tsMsg(r0.msg,true);if(type==='give'){mode=c.kit;flash=r0.p.name;drawTicker()}render();touch();return tsMsg(r0.msg)}
+  if(ADM){var tf=tsEl('tct2');act.promo=!!tf&&/^czsk promotion$/i.test(tf.value.trim());var r0=tsApply(act,{P:P,BAN:BAN,LOG:LOG},true);if(!r0.ok)return tsMsg(r0.msg,true);if(type==='give'){mode=c.kit;flash=r0.p.name;drawTicker()}render();touch();return tsMsg(r0.msg)}
   var r=tsDry(act);if(!r.ok)return tsMsg(r.msg,true);
   if(LINK_API){
     var tk=dcTok();if(!tk)return tsMsg('Your Discord login expired. Log in again, then retry.',true);
@@ -1653,7 +1656,7 @@ render();
   function readForm(){
     var g=function(i){return document.getElementById(i)},kit=g('tck').value,tier=g('tct').value,cats=[],k,nm=CAT[kit]||['XXX','XXX','XXX','XXX'];
     for(k=0;k<4;k++)cats.push({n:nm[k],t:g('tcr'+k).value||tier});
-    return {name:g('tcn').value.trim(),kit:kit,tier:tier,cats:cats,score:g('tcs').value.trim(),comment:g('tcm').value.trim(),tester:g('tct2').value.trim(),prev:g('tcp').value};
+    return {name:g('tcn').value.trim(),kit:kit,tier:tier,cats:cats,score:normScore(g('tcs').value)||g('tcs').value.trim(),comment:g('tcm').value.trim(),tester:g('tct2').value.trim(),prev:g('tcp').value};
   }
   var pt=0,back='';
   function refresh(){
@@ -1683,7 +1686,7 @@ render();
       '<label>Gamemode<select id="tck">'+opts(kits,kit)+'</select></label>'+
       '<label>Final tier<select id="tct">'+opts(TIERS,pre.tier||'LT3')+'</select></label>'+
       '<label>Score<input id="tcs" maxlength="7" size="8" placeholder="1-3" value="'+esc(pre.score||'')+'"></label>'+
-      '<label>Tester<input id="tct2" maxlength="16" size="14" value="'+esc(me.name)+'"></label>'+
+      '<label>Tester<input id="tct2" list="testers" maxlength="16" size="14" value="'+esc(me.name)+'"></label>'+
       '<label>Previous (from Bot Tiers)<select id="tcp" disabled><option>N/A</option>'+TIERS.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></label>'+
       '<div class="row4" id="tcrows"></div>'+
       '<label style="width:100%">Tester comment<textarea id="tcm" maxlength="220" placeholder="really good mechs"></textarea></label></div>'+
